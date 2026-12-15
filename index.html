@@ -251,7 +251,25 @@ function sendMessage() {
   document.getElementById("message").value = "";
 }
 
-function processMessage(text) {
+
+async function askOpenAI(message, lang) {
+  statusText.innerText = "JARVIS IS THINKING...";
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message, language: lang })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "AI request failed");
+    return data.reply;
+  } catch (error) {
+    console.error(error);
+    return "I couldn't connect to my AI brain: " + error.message;
+  }
+}
+
+async function processMessage(text) {
 
   const msg = text.toLowerCase();
   const lang = language.value;
@@ -329,14 +347,7 @@ function processMessage(text) {
   }
 
   else {
-    reply = {
-      "en-IN": "I heard you say: " + text +
-        ". I am currently running in basic assistant mode. Online AI connection is not configured yet.",
-      "hi-IN": "मैंने आपकी बात सुनी: " + text +
-        "। अभी ऑनलाइन AI कनेक्शन सेट नहीं किया गया है।",
-      "mr-IN": "मी तुमचे बोलणे ऐकले: " + text +
-        ". सध्या ऑनलाइन AI जोडलेले नाही."
-    }[lang];
+    reply = await askOpenAI(text, lang);
   }
 
   output.innerText = "YOU: " + text + "\n\nJARVIS: " + reply;
