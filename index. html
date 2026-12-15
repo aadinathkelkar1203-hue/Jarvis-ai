@@ -1,0 +1,59 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>JARVIS AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body {
+  background: #080d1c;
+  color: #00eaff;
+  text-align: center;
+  font-family: Arial;
+  padding: 30px;
+}
+button {
+  padding: 15px 25px;
+  border-radius: 30px;
+  background: #00cfff;
+  border: none;
+  font-size: 18px;
+  margin: 10px;
+}
+</style>
+</head>
+<body>
+<h1>J.A.R.V.I.S</h1>
+<h3>Your Personal AI Assistant</h3>
+<p id="status">System Online</p>
+<button onclick="listen()">🎤 Speak to JARVIS</button>
+<p id="result"></p>
+
+<script>
+function listen() {
+  const Speech = window.SpeechRecognition ||
+                 window.webkitSpeechRecognition;
+
+  if (!Speech) {
+    document.getElementById("status").innerText =
+      "Speech recognition not supported";
+    return;
+  }
+
+  const recognition = new Speech();
+  recognition.lang = "en-IN";
+  recognition.start();
+
+  recognition.onresult = function(event) {
+    let text = event.results[0][0].transcript;
+    document.getElementById("result").innerText = text;
+
+    let reply = new SpeechSynthesisUtterance(
+      "You said " + text
+    );
+    speechSynthesis.speak(reply);
+  };
+}
+</script>
+</body>
+</html>
