@@ -1,4 +1,8 @@
-
+    return res.status(500).json({
+      error: "Unable to connect to Gemini. Please try again."
+    });
+  }
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
